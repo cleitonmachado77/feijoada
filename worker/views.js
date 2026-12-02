@@ -12,13 +12,19 @@ const icons = {
   arrow: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>',
 };
 
-export function page(body, status = 200, active = '') {
+export function page(body, status = 200, active = '', site = 'both') {
+  const showModeLinks = site === 'both';
+  const subtitle = site === 'presential'
+    ? 'Aniversário Solidário · Presencial'
+    : site === 'delivery'
+      ? 'Aniversário Solidário · Entrega'
+      : 'Aniversário Solidário';
   return new Response(`<!doctype html>
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>1ª Feijoada do Telhado · Aniversário Solidário</title>
+  <title>1ª Feijoada do Telhado · ${subtitle}</title>
   <link rel="icon" type="image/jpeg" href="/assets/logo.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -32,12 +38,12 @@ export function page(body, status = 200, active = '') {
         <img class="brand-logo" src="/assets/logo.jpg" width="46" height="44" alt="Logo 1ª Feijoada do Telhado">
         <span class="brand-text">
           <strong>Feijoada do Telhado</strong>
-          <span>Aniversário Solidário</span>
+          <span>${subtitle}</span>
         </span>
       </a>
       <nav class="site-nav" aria-label="Navegação principal">
-        <a href="/" class="${active === 'delivery' ? 'active' : ''}">Entrega</a>
-        <a href="/presencial" class="${active === 'presential' ? 'active' : ''}">Presencial</a>
+        ${showModeLinks ? `<a href="/" class="${active === 'delivery' ? 'active' : ''}">Entrega</a>
+        <a href="/presencial" class="${active === 'presential' ? 'active' : ''}">Presencial</a>` : ''}
         <a href="/equipe" class="team-link ${active === 'team' ? 'active' : ''}">Área da equipe</a>
       </nav>
     </div>

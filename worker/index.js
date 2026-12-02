@@ -1,6 +1,6 @@
 import {
   decodeBase64, headers, maxBodyBytes, maxOrderQuantity, maxProofBytes, maxProofMb, orderId, proofType,
-  redirect, salesOpen, stockLimits, zones,
+  redirect, salesOpen, siteMode, stockLimits, zones,
 } from './config.js';
 import { failure, home, orderStatusView, page, receiptView } from './views.js';
 import { team } from './team.js';
@@ -98,9 +98,14 @@ export default {
     }
 
     try {
+      const configuredMode = siteMode(env);
       if (url.pathname.startsWith('/equipe')) return await team(request, env, url.pathname);
-      if (['/pedidos', '/presencial/pedidos'].includes(url.pathname) && request.method === 'POST')
-        return await placeOrder(request, env, url.pathname === '/presencial/pedidos');
+      if (['/pedidos', '/presencial/pedidos'].includes(url.pathname) && request.method === 'POST') {
+        const isPresentialPost = url.pathname === '/presencial/pedidos';
+        if ((configuredMode === 'delivery' && isPresentialPost) || (configuredMode === 'presential' && !isPresentialPost))
+          return failure('Página indisponível.', 404);
+        return await placeOrder(request, env, isPresentialPost);
+      }
       if (request.method !== 'GET') return failure('Ação indisponível.', 405);
 
       if (url.pathname === '/assets/hero.webp')
@@ -130,13 +135,17 @@ export default {
         return orderStatusView(row, match[1]);
       }
 
+      if (configuredMode === 'delivery' && url.pathname === '/presencial') return failure('Página indisponível.', 404);
+      if (configuredMode === 'presential' && url.pathname === '/presencial') return redirect('/');
       if (!['/', '/presencial'].includes(url.pathname)) return failure('Página indisponível.', 404);
-      const mode = url.pathname === '/presencial' ? 'presential' : 'delivery';
+      const mode = configuredMode === 'both'
+        ? (url.pathname === '/presencial' ? 'presential' : 'delivery')
+        : configuredMode;
       const limit = stockLimits[mode];
       const used = salesOpen(env)
         ? await env.DB.prepare("SELECT COALESCE(SUM(quantity),0) AS quantity FROM orders WHERE mode=? AND archived=0 AND status <> 'rejected'").bind(mode).first()
         : { quantity: limit };
-      return page(home(env, limit - used.quantity, mode === 'presential', limit), 200, mode);
+      return page(home(env, limit - used.quantity, mode === 'presential', limit), 200, mode, configuredMode);
     } catch (error) {
       console.error(error.name);
       return failure('Ocorreu uma falha. Tente novamente em instantes.', 500);

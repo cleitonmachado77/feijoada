@@ -38,6 +38,8 @@ export const redirect = path =>
 export const adminUser = env => env.ADMIN_USER.trim();
 export const adminPass = env => env.ADMIN_PASS;
 export const sessionSecret = env => env.TEAM_FORM_SECRET;
+export const siteMode = env =>
+  env.SITE_MODE === 'presential' ? 'presential' : env.SITE_MODE === 'delivery' ? 'delivery' : 'both';
 
 // Limites de upload: o Vercel recusa corpos acima de ~4,5 MB antes de chegar ao Worker.
 export const maxProofBytes = 4_000_000;
