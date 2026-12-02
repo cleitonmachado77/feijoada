@@ -7,6 +7,7 @@ const distRoot = path.join(root, 'dist');
 
 fs.rmSync(distRoot, { recursive: true, force: true });
 fs.mkdirSync(path.join(distRoot, 'server'), { recursive: true });
+fs.mkdirSync(path.join(distRoot, 'public'), { recursive: true });
 fs.mkdirSync(path.join(distRoot, '.openai'), { recursive: true });
 
 const read = rel => fs.readFileSync(path.join(root, rel), 'utf8');
