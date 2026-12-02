@@ -31,6 +31,7 @@ bundle = bundle
   .replace("'__PIX_TOTALS_JSON__'", () => read('worker/pix-totals.json').trim());
 
 fs.writeFileSync(path.join(distRoot, 'server/index.js'), bundle, 'utf8');
+fs.writeFileSync(path.join(distRoot, 'public/robots.txt'), 'User-agent: *\nAllow: /\n', 'utf8');
 fs.copyFileSync(path.join(root, '.openai/hosting.json'), path.join(distRoot, '.openai/hosting.json'));
 
 console.log(`Built ${distRoot}`);
