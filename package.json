@@ -4,6 +4,10 @@
   "type": "module",
   "scripts": {
     "build": "node scripts/build.mjs",
+    "start": "node server/start.mjs",
     "validate": "node scripts/validate-artifact.mjs"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0"
   }
 }
