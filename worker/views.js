@@ -1,5 +1,5 @@
 import {
-  currency, escape, event, headers, maxOrderQuantity,
+  currency, escape, event, headers, maxOrderQuantity, maxProofMb,
   orderItems, orderTotal, presentialEvent, salesOpen, states, zones,
 } from './config.js';
 
@@ -149,7 +149,7 @@ export function home(env, remaining, presential, limit) {
         </div>
 
         ${field('proof', 'Comprovante do Pix', 'required type="file" accept="application/pdf,image/jpeg,image/png,image/webp" aria-describedby="proof-help"')}
-        <p id="proof-help" class="notice">PDF, JPG, PNG ou WebP de até 5 MB. ${presential ? 'A confirmação de presença fica disponível após a conferência do Pix.' : 'O cupom de entrega sai após a conferência do Pix.'}</p>
+        <p id="proof-help" class="notice">PDF, JPG, PNG ou WebP de até ${maxProofMb} MB. ${presential ? 'A confirmação de presença fica disponível após a conferência do Pix.' : 'O cupom de entrega sai após a conferência do Pix.'}</p>
         <p><button class="full-width">${presential ? 'Enviar confirmação' : 'Enviar pedido'} ${icons.arrow}</button></p>
       </form>
       <script>

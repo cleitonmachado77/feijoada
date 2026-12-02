@@ -1,4 +1,3 @@
-export const publicOrigin = 'https://feijoada-do-telhado.projetos-mediar.chatgpt.site';
 export const stockLimits = { delivery: 200, presential: 150 };
 export const maxOrderQuantity = 150;
 export const presentialEvent = '20/12/2026 · às 13h · Local a divulgar';
@@ -35,9 +34,15 @@ export const escape = value =>
   })[c]);
 export const redirect = path =>
   new Response(null, { status: 303, headers: { ...headers, location: path } });
-export const adminUser = env => (env.ADMIN_USER || 'admin').trim();
-export const adminPass = env => env.ADMIN_PASS || 'admin';
-export const sessionSecret = env => env.TEAM_FORM_SECRET || 'feijoada-do-telhado-session-secret';
+// Credenciais e segredos vêm sempre do ambiente (validados em server/runtime-env.mjs).
+export const adminUser = env => env.ADMIN_USER.trim();
+export const adminPass = env => env.ADMIN_PASS;
+export const sessionSecret = env => env.TEAM_FORM_SECRET;
+
+// Limites de upload: o Vercel recusa corpos acima de ~4,5 MB antes de chegar ao Worker.
+export const maxProofBytes = 4_000_000;
+export const maxBodyBytes = 4_300_000;
+export const maxProofMb = maxProofBytes / 1_000_000;
 export const salesOpen = env =>
   Boolean(env.PIX_KEY && env.PIX_HOLDER && Date.now() < Date.parse('2026-12-20T12:00:00-03:00'));
 

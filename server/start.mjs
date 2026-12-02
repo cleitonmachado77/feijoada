@@ -2,24 +2,18 @@ import http from 'node:http';
 import { Readable } from 'node:stream';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
-import { createBindings } from './bindings.mjs';
+import { createRuntimeEnv } from './runtime-env.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 process.loadEnvFile(path.join(root, '.env'));
 
 const port = Number(process.env.PORT ?? 3000);
 const { default: worker } = await import(pathToFileURL(path.join(root, 'dist/server/index.js')).href);
-
-const { DB, BUCKET } = createBindings({
-  url: process.env.TURSO_DATABASE_URL,
-  authToken: process.env.TURSO_AUTH_TOKEN,
-});
-
-// Variáveis de ambiente expostas ao Worker (exceto as credenciais do banco).
-const env = { ...process.env, DB, BUCKET };
+const env = createRuntimeEnv(process.env);
 
 function toRequest(req) {
-  const url = new URL(req.url, `http://${req.headers.host}`);
+  const protocol = req.headers['x-forwarded-proto'] ?? 'http';
+  const url = new URL(req.url, `${protocol}://${req.headers.host}`);
   const init = { method: req.method, headers: req.headers };
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     init.body = Readable.toWeb(req);

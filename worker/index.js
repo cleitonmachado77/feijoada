@@ -1,6 +1,6 @@
 import {
-  decodeBase64, headers, maxOrderQuantity, orderId, proofType,
-  publicOrigin, redirect, salesOpen, stockLimits, zones,
+  decodeBase64, headers, maxBodyBytes, maxOrderQuantity, maxProofBytes, maxProofMb, orderId, proofType,
+  redirect, salesOpen, stockLimits, zones,
 } from './config.js';
 import { failure, home, orderStatusView, page, receiptView } from './views.js';
 import { team } from './team.js';
@@ -19,8 +19,8 @@ const assetHeaders = type => ({
 
 async function placeOrder(request, env, presential) {
   if (!salesOpen(env)) return failure('O formulário de pedidos está fechado.', 409);
-  const maxBodySize = 5_400_000;
-  const fileSizeError = 'Envie um comprovante de até 5 MB.';
+  const maxBodySize = maxBodyBytes;
+  const fileSizeError = `Envie um comprovante de até ${maxProofMb} MB.`;
   if (Number(request.headers.get('content-length')) > maxBodySize) return failure(fileSizeError, 413);
   const contentType = request.headers.get('content-type') ?? '';
   if (!request.body || !contentType.toLowerCase().startsWith('multipart/form-data;'))
@@ -60,8 +60,8 @@ async function placeOrder(request, env, presential) {
     return failure(presential ? 'Confira o nome, o WhatsApp e a quantidade de participantes.' : 'Confira o nome, o WhatsApp, o endereço e a quantidade.');
 
   const proof = form.get('proof');
-  if (!(proof instanceof File) || proof.size < 8 || proof.size > 5_000_000)
-    return failure('Anexe um comprovante de até 5 MB.');
+  if (!(proof instanceof File) || proof.size < 8 || proof.size > maxProofBytes)
+    return failure(`Anexe um comprovante de até ${maxProofMb} MB.`);
   const bytes = new Uint8Array(await proof.arrayBuffer());
   const type = proofType(bytes);
   if (!type) return failure('Use um comprovante em PDF, JPG, PNG ou WebP.');
@@ -93,7 +93,7 @@ export default {
       const origin = request.headers.get('origin');
       const publicOrder = ['/pedidos', '/presencial/pedidos'].includes(url.pathname);
       const opaqueOrder = publicOrder && (origin === 'null' || origin === null);
-      if (origin !== publicOrigin && origin !== url.origin && !opaqueOrder)
+      if (origin !== url.origin && !opaqueOrder)
         return failure('Solicitação inválida.', 403);
     }
 
