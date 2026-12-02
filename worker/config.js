@@ -35,12 +35,11 @@ export const escape = value =>
   })[c]);
 export const redirect = path =>
   new Response(null, { status: 303, headers: { ...headers, location: path } });
-export const canManage = (request, env) => {
-  const email = request.headers.get('oai-authenticated-user-email')?.toLowerCase();
-  return Boolean(env.ADMIN_EMAIL && email === env.ADMIN_EMAIL.trim().toLowerCase());
-};
+export const adminUser = env => (env.ADMIN_USER || 'admin').trim();
+export const adminPass = env => env.ADMIN_PASS || 'admin';
+export const sessionSecret = env => env.TEAM_FORM_SECRET || 'feijoada-do-telhado-session-secret';
 export const salesOpen = env =>
-  Boolean(env.PIX_KEY && env.PIX_HOLDER && env.ADMIN_EMAIL && Date.now() < Date.parse('2026-12-20T12:00:00-03:00'));
+  Boolean(env.PIX_KEY && env.PIX_HOLDER && Date.now() < Date.parse('2026-12-20T12:00:00-03:00'));
 
 export function proofType(bytes) {
   const starts = (...prefix) => prefix.every((byte, i) => bytes[i] === byte);
