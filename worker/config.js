@@ -2,7 +2,7 @@ export const stockLimits = { delivery: 200, presential: 150 };
 export const maxOrderQuantity = 150;
 export const presentialEvent = '20/12/2026 · às 13h · Local a divulgar';
 export const event = '20/12/2026 · das 12h às 14h';
-export const zones = ['Zona Norte', 'Zona Leste', 'Zona Oeste', 'Zona Sul'];
+export const zones = ['Centro', 'Zona Norte', 'Zona Leste', 'Zona Oeste', 'Zona Sul'];
 export const states = {
   pending: 'Aguardando conferência do Pix',
   approved: 'Pagamento confirmado',
